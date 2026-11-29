@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام عيادة الدكتور مهند الشريفي</title>
+    <title>عيادة الدكتور مهند الشريفي</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦷</text></svg>">
     <style>
         body {
             font-family: Tahoma, Arial, sans-serif;
@@ -13,7 +14,7 @@
             color: #1e293b;
         }
         .container {
-            max-width: 750px;
+            max-width: 900px;
             margin: auto;
             background: white;
             padding: 20px;
@@ -30,10 +31,10 @@
             color: #64748b;
             margin-bottom: 20px;
         }
-        /* بطاقات الجرد */
+        /* بطاقات الجرد والديون */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 10px;
             margin-bottom: 20px;
         }
@@ -46,13 +47,15 @@
         }
         .stat-card.monthly { background: #dcfce7; border-color: #bbf7d0; }
         .stat-card.yearly { background: #fef3c7; border-color: #fde68a; }
+        .stat-card.debt { background: #fee2e2; border-color: #fecaca; }
         .stat-title { font-size: 13px; color: #475569; margin-bottom: 5px; }
         .stat-value { font-size: 16px; font-weight: bold; color: #0f172a; }
+        .stat-card.debt .stat-value { color: #b91c1c; }
 
         /* نموذج الإدخال */
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             gap: 10px;
             margin-bottom: 15px;
             background: #f8fafc;
@@ -67,6 +70,13 @@
             font-size: 14px;
             width: 100%;
             box-sizing: border-box;
+        }
+        .search-box {
+            margin-bottom: 15px;
+        }
+        .search-box input {
+            border: 2px solid #0284c7;
+            background-color: #f0f9ff;
         }
         .actions {
             display: flex;
@@ -85,9 +95,16 @@
         }
         .btn-add { background-color: #0284c7; }
         .btn-export { background-color: #059669; }
+        .btn-pay {
+            background-color: #16a34a;
+            padding: 5px 8px;
+            font-size: 12px;
+            border-radius: 5px;
+            margin-left: 4px;
+        }
         .btn-del {
             background-color: #ef4444;
-            padding: 5px 10px;
+            padding: 5px 8px;
             font-size: 12px;
             border-radius: 5px;
         }
@@ -109,18 +126,34 @@
             color: white;
         }
         tr:nth-child(even) { background-color: #f8fafc; }
+        .badge-paid {
+            background: #dcfce7;
+            color: #166534;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .badge-debt {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h1>عيادة الدكتور مهند الشريفي</h1>
-    <p class="subtitle">نظام إدارة المراجعين والجرد المالي</p>
+    <p class="subtitle">نظام إدارة المراجعين والجرد المالي والديون</p>
 
-    <!-- بطاقات الجرد -->
+    <!-- بطاقات الجرد والديون -->
     <div class="stats-grid">
         <div class="stat-card">
-            <div class="stat-title">جرد اليوم</div>
+            <div class="stat-title">جرد اليوم (المدفوع)</div>
             <div class="stat-value"><span id="dailyTotal">0</span> د.ع</div>
         </div>
         <div class="stat-card monthly">
@@ -131,6 +164,10 @@
             <div class="stat-title">الجرد السنوي</div>
             <div class="stat-value"><span id="yearlyTotal">0</span> د.ع</div>
         </div>
+        <div class="stat-card debt">
+            <div class="stat-title">إجمالي الديون (المتبقي)</div>
+            <div class="stat-value"><span id="totalDebt">0</span> د.ع</div>
+        </div>
     </div>
 
     <!-- حقول الإدخال -->
@@ -138,13 +175,19 @@
         <input type="text" id="pName" placeholder="اسم المراجع">
         <input type="number" id="pAge" placeholder="العمر">
         <input type="text" id="pTreatment" placeholder="نوع العلاج">
-        <input type="number" id="pAmount" placeholder="المبلغ (د.ع)">
+        <input type="number" id="pTotal" placeholder="المبلغ الكلي (د.ع)">
+        <input type="number" id="pPaid" placeholder="المبلغ المدفوع (د.ع)">
         <input type="date" id="pDate">
     </div>
 
     <div class="actions">
         <button class="btn-add" onclick="addRecord()">+ حفظ المراجع</button>
         <button class="btn-export" onclick="exportToExcel()">📥 تصدير لإكسل</button>
+    </div>
+
+    <!-- مربع البحث السريع -->
+    <div class="search-box">
+        <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="🔍 ابحث عن اسم المراجع هنا...">
     </div>
 
     <!-- جدول البيانات -->
@@ -156,8 +199,10 @@
                     <th>اسم المراجع</th>
                     <th>العمر</th>
                     <th>نوع العلاج</th>
-                    <th>المبلغ</th>
-                    <th>إجراء</th>
+                    <th>الكلي</th>
+                    <th>المدفوع</th>
+                    <th>المتبقي (الدين)</th>
+                    <th>إجراءات</th>
                 </tr>
             </thead>
             <tbody id="tableBody"></tbody>
@@ -166,39 +211,55 @@
 </div>
 
 <script>
-    // تعيين تاريخ اليوم تلقائياً في حقل التاريخ
     document.getElementById('pDate').valueAsDate = new Date();
-
-    // استرجاع البيانات المحفوظة من ذاكرة المتصفح
     let records = JSON.parse(localStorage.getItem('dentalRecords')) || [];
 
     function renderTable() {
         const tbody = document.getElementById('tableBody');
+        const searchText = document.getElementById('searchInput').value.toLowerCase();
         tbody.innerHTML = '';
 
         let dailySum = 0;
         let monthlySum = 0;
         let yearlySum = 0;
+        let debtSum = 0;
 
-        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-        const currentMonth = today.slice(0, 7); // YYYY-MM
-        const currentYear = today.slice(0, 4);  // YYYY
+        const today = new Date().toISOString().split('T');
+        const currentMonth = today.slice(0, 7);
+        const currentYear = today.slice(0, 4);
 
         records.forEach((rec, index) => {
-            const amount = Number(rec.amount);
+            // توافق مع السجلات القديمة
+            const total = Number(rec.total !== undefined ? rec.total : rec.amount);
+            const paid = Number(rec.paid !== undefined ? rec.paid : rec.amount);
+            const remaining = total - paid;
 
-            // حساب الجرد اليومي والشهري والسنوي
-            if (rec.date === today) dailySum += amount;
-            if (rec.date.startsWith(currentMonth)) monthlySum += amount;
-            if (rec.date.startsWith(currentYear)) yearlySum += amount;
+            // حساب الجرد من المبالغ المدفوعة فعلياً
+            if (rec.date === today) dailySum += paid;
+            if (rec.date.startsWith(currentMonth)) monthlySum += paid;
+            if (rec.date.startsWith(currentYear)) yearlySum += paid;
+            if (remaining > 0) debtSum += remaining;
+
+            // تصفية حسب البحث
+            if (!rec.name.toLowerCase().includes(searchText)) return;
+
+            const statusBadge = remaining > 0
+                ? `<span class="badge-debt">${remaining.toLocaleString()} د.ع</span>`
+                : `<span class="badge-paid">واصل</span>`;
+
+            const payButton = remaining > 0
+                ? `<button class="btn-pay" onclick="payDebt(${index})">تسديد</button>`
+                : '';
 
             const row = `<tr>
                 <td>${rec.date}</td>
                 <td>${rec.name}</td>
                 <td>${rec.age}</td>
                 <td>${rec.treatment}</td>
-                <td>${amount.toLocaleString()} د.ع</td>
-                <td><button class="btn-del" onclick="deleteRecord(${index})">حذف</button></td>
+                <td>${total.toLocaleString()}</td>
+                <td>${paid.toLocaleString()}</td>
+                <td>${statusBadge}</td>
+                <td>${payButton}<button class="btn-del" onclick="deleteRecord(${index})">حذف</button></td>
             </tr>`;
             tbody.innerHTML += row;
         });
@@ -206,59 +267,24 @@
         document.getElementById('dailyTotal').innerText = dailySum.toLocaleString();
         document.getElementById('monthlyTotal').innerText = monthlySum.toLocaleString();
         document.getElementById('yearlyTotal').innerText = yearlySum.toLocaleString();
+        document.getElementById('totalDebt').innerText = debtSum.toLocaleString();
     }
 
     function addRecord() {
         const name = document.getElementById('pName').value.trim();
         const age = document.getElementById('pAge').value.trim();
         const treatment = document.getElementById('pTreatment').value.trim();
-        const amount = document.getElementById('pAmount').value.trim();
+        const total = document.getElementById('pTotal').value.trim();
+        const paid = document.getElementById('pPaid').value.trim();
         const date = document.getElementById('pDate').value;
 
-        if (!name || !age || !treatment || !amount || !date) {
+        if (!name || !age || !treatment || !total || !paid || !date) {
             alert('يرجى ملء جميع الحقول أولاً');
             return;
         }
 
-        records.unshift({ date, name, age, treatment, amount });
-        localStorage.setItem('dentalRecords', JSON.stringify(records));
-
-        document.getElementById('pName').value = '';
-        document.getElementById('pAge').value = '';
-        document.getElementById('pTreatment').value = '';
-        document.getElementById('pAmount').value = '';
-
-        renderTable();
-    }
-
-    function deleteRecord(index) {
-        if (confirm('هل أنت متأكد من حذف هذا السجل؟')) {
-            records.splice(index, 1);
-            localStorage.setItem('dentalRecords', JSON.stringify(records));
-            renderTable();
-        }
-    }
-
-    function exportToExcel() {
-        if (records.length === 0) {
-            alert('لا توجد بيانات لتصديرها');
+        if (Number(paid) > Number(total)) {
+            alert('المبلغ المدفوع لا يمكن أن يكون أكبر من المبلغ الكلي!');
             return;
         }
-        let csvContent = "\uFEFFالتاريخ,اسم المراجع,العمر,نوع العلاج,المبلغ\n";
-        records.forEach(r => {
-            csvContent += `${r.date},"${r.name}",${r.age},"${r.treatment}",${r.amount}\n`;
-        });
 
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `جرد_العيادة_${new Date().toISOString().split('T')[0]}.csv`;
-        link.click();
-    }
-
-    // تشغيل العرض عند فتح الصفحة
-    renderTable();
-</script>
-
-</body>
-</html>
