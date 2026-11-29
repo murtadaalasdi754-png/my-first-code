@@ -222,7 +222,7 @@
         let yearlySum = 0;
         let debtSum = 0;
 
-        const today = new Date().toISOString().split('T');
+        const today = new Date().toISOString().split('T')[0];
         const currentMonth = today.slice(0, 7);
         const currentYear = today.slice(0, 4);
 
