@@ -1,1 +1,290 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيادة الدكتور مهند الشريفي</title>
+    <style>
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background-color: #f1f5f9;
+            margin: 0;
+            padding: 15px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            color: #0369a1;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #e0f2fe;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #bae6fd;
+        }
+        .stat-card.monthly { background: #dcfce7; border-color: #bbf7d0; }
+        .stat-card.yearly { background: #fef3c7; border-color: #fde68a; }
+        .stat-card.debt { background: #fee2e2; border-color: #fecaca; }
+        .stat-title { font-size: 13px; color: #475569; margin-bottom: 5px; }
+        .stat-value { font-size: 16px; font-weight: bold; color: #0f172a; }
+        .stat-card.debt .stat-value { color: #b91c1c; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        input {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .search-box { margin-bottom: 15px; }
+        .search-box input {
+            border: 2px solid #0284c7;
+            background-color: #f0f9ff;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+        .btn-add { background-color: #0284c7; }
+        .btn-export { background-color: #059669; }
+        .btn-import { background-color: #d97706; }
+        .btn-pay {
+            background-color: #16a34a;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 5px;
+            margin-left: 4px;
+            min-width: auto;
+        }
+        .btn-del {
+            background-color: #ef4444;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 5px;
+            min-width: auto;
+        }
+
+        .table-wrapper { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #0369a1;
+            color: white;
+        }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        .badge-paid {
+            background: #dcfce7;
+            color: #166534;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .badge-debt {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>عيادة الدكتور مهند الشريفي</h1>
+    <p class="subtitle">نظام إدارة المراجعين والجرد المالي والديون</p>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-title">جرد اليوم (المدفوع)</div>
+            <div class="stat-value"><span id="dailyTotal">0</span> د.ع</div>
+        </div>
+        <div class="stat-card monthly">
+            <div class="stat-title">الجرد الشهري</div>
+            <div class="stat-value"><span id="monthlyTotal">0</span> د.ع</div>
+        </div>
+        <div class="stat-card yearly">
+            <div class="stat-title">الجرد السنوي</div>
+            <div class="stat-value"><span id="yearlyTotal">0</span> د.ع</div>
+        </div>
+        <div class="stat-card debt">
+            <div class="stat-title">إجمالي الديون (المتبقي)</div>
+            <div class="stat-value"><span id="totalDebt">0</span> د.ع</div>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <input type="text" id="pName" placeholder="اسم المراجع">
+        <input type="number" id="pAge" placeholder="العمر">
+        <input type="text" id="pTreatment" placeholder="نوع العلاج">
+        <input type="number" id="pTotal" placeholder="المبلغ الكلي (د.ع)">
+        <input type="number" id="pPaid" placeholder="المبلغ المدفوع (د.ع)">
+        <input type="date" id="pDate">
+    </div>
+
+    <div class="actions">
+        <button type="button" class="btn-add" onclick="addRecord()">+ حفظ المراجع</button>
+        <button type="button" class="btn-export" onclick="exportToExcel()">📥 تصدير لإكسل</button>
+        <button type="button" class="btn-import" onclick="document.getElementById('fileInput').click()">📤 استيراد من إكسل</button>
+        <input type="file" id="fileInput" accept=".csv" style="display:none" onchange="importFromExcel(this)">
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="🔍 ابحث عن اسم المراجع هنا...">
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>اسم المراجع</th>
+                    <th>العمر</th>
+                    <th>نوع العلاج</th>
+                    <th>الكلي</th>
+                    <th>المدفوع</th>
+                    <th>المتبقي (الدين)</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function getTodayDate() {
+        var d = new Date();
+        var year = d.getFullYear();
+        var month = String(d.getMonth() + 1);
+        if (month.length < 2) month = '0' + month;
+        var day = String(d.getDate());
+        if (day.length < 2) day = '0' + day;
+        return year + '-' + month + '-' + day;
+    }
+
+    var records = [];
+    try {
+        var saved = localStorage.getItem('dentalRecords');
+        if (saved) {
+            records = JSON.parse(saved);
+            if (!Array.isArray(records)) records = [];
+        }
+    } catch (e) {
+        records = [];
+    }
+
+    document.getElementById('pDate').value = getTodayDate();
+
+    function renderTable() {
+        var tbody = document.getElementById('tableBody');
+        var searchText = document.getElementById('searchInput').value.toLowerCase();
+        tbody.innerHTML = '';
+
+        var dailySum = 0;
+        var monthlySum = 0;
+        var yearlySum = 0;
+        var debtSum = 0;
+
+        var today = getTodayDate();
+        var currentMonth = today.slice(0, 7);
+        var currentYear = today.slice(0, 4);
+
+        for (var i = 0; i < records.length; i++) {
+            var rec = records[i];
+            var total = Number(rec.total !== undefined ? rec.total : (rec.amount || 0));
+            var paid = Number(rec.paid !== undefined ? rec.paid : (rec.amount || 0));
+            var remaining = total - paid;
+            var recDate = String(rec.date || today);
+
+            if (recDate === today) dailySum += paid;
+            if (recDate.indexOf(currentMonth) === 0) monthlySum += paid;
+            if (recDate.indexOf(currentYear) === 0) yearlySum += paid;
+            if (remaining > 0) debtSum += remaining;
+
+            var recName = String(rec.name || '');
+            if (recName.toLowerCase().indexOf(searchText) === -1) continue;
+
+            var statusBadge = remaining > 0
+                ? '<span class="badge-debt">' + remaining.toLocaleString() + ' د.ع</span>'
+                : '<span class="badge-paid">واصل</span>';
+
+            var payButton = remaining > 0
+                ? '<button type="button" class="btn-pay" onclick="payDebt(' + i + ')">تسديد</button>'
+                : '';
+
+            var row = '<tr>' +
+                '<td>' + recDate + '</td>' +
+                '<td>' + recName + '</td>' +
+                '<td>' + (rec.age || '') + '</td>' +
+                '<td>' + (rec.treatment || '') + '</td>' +
+                '<td>' + total.toLocaleString() + '</td>' +
+                '<td>' + paid.toLocaleString() + '</td>' +
+                '<td>' + statusBadge + '</td>' +
+                '<td>' + payButton + '<button type="button" class="btn-del" onclick="deleteRecord(' + i + ')">حذف</button></td>' +
+                '</tr>';
+            tbody.innerHTML += row;
+        }
+
+        document.getElementById('dailyTotal').innerText = dailySum.toLocaleString();
+        document.getElementById('monthlyTotal').innerText = monthlySum.toLocaleString();
+        document.getElementById('yearlyTotal').innerText = yearlySum.toLocaleString();
+        document.getElementById('totalDebt').innerText = debtSum.toLocaleString();
+    }
+
