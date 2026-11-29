@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>عيادة الدكتور مهند الشريفي</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e0f2fe;
+            text-align: center;
+            padding: 20px;
+        }
+        .box {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 450px;
+            margin: auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #0369a1; }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #059669;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+        }
+        th {
+            background-color: #0284c7;
+            color: white;
+        }
+        .total-box {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h1>عيادة الدكتور مهند الشريفي</h1>
+        <p>سجل المراجعين اليومي</p>
+
+        <div class="form-group">
+            <input type="text" id="patientName" placeholder="اسم المراجع">
+            <input type="text" id="treatment" placeholder="نوع العلاج">
+            <input type="number" id="amount" placeholder="المبلغ (د.ع)">
+            <button onclick="addPatient()">+ إضافة مراجع</button>
+        </div>
+
+        <table id="patientsTable">
+            <tr>
+                <th>اسم المراجع</th>
+                <th>نوع العلاج</th>
+                <th>المبلغ</th>
+            </tr>
+            <tr>
+                <td>أحمد علي</td>
+                <td>حشوة ضوئية</td>
+                <td>50,000 د.ع</td>
+            </tr>
+        </table>
+
+        <div class="total-box">
+            المجموع الكلي: <span id="totalDisplay">50,000</span> د.ع
+        </div>
+    </div>
+
+    <script>
+        let totalAmount = 50000;
+
+        function addPatient() {
+            let name = document.getElementById("patientName").value;
+            let treatment = document.getElementById("treatment").value;
+            let amount = document.getElementById("amount").value;
+
+            if (name === "" || treatment === "" || amount === "") {
+                alert("يرجى ملء جميع الحقول أولاً");
+                return;
+            }
+
+            let numericAmount = Number(amount);
+
+            let table = document.getElementById("patientsTable");
+            let newRow = table.insertRow(-1);
+
+            newRow.insertCell(0).innerText = name;
+            newRow.insertCell(1).innerText = treatment;
+            newRow.insertCell(2).innerText = numericAmount.toLocaleString() + " د.ع";
+
+            totalAmount = totalAmount + numericAmount;
+            document.getElementById("totalDisplay").innerText = totalAmount.toLocaleString();
+
+            document.getElementById("patientName").value = "";
+            document.getElementById("treatment").value = "";
+            document.getElementById("amount").value = "";
+        }
+    </script>
+
+</body>
+</html>
