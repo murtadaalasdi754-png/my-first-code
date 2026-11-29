@@ -31,6 +31,7 @@
             color: #64748b;
             margin-bottom: 20px;
         }
+        /* بطاقات الجرد والديون */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -51,6 +52,7 @@
         .stat-value { font-size: 16px; font-weight: bold; color: #0f172a; }
         .stat-card.debt .stat-value { color: #b91c1c; }
 
+        /* نموذج الإدخال */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -69,47 +71,45 @@
             width: 100%;
             box-sizing: border-box;
         }
-        .search-box { margin-bottom: 15px; }
+        .search-box {
+            margin-bottom: 15px;
+        }
         .search-box input {
             border: 2px solid #0284c7;
             background-color: #f0f9ff;
         }
         .actions {
             display: flex;
-            flex-wrap: wrap;
             gap: 10px;
             margin-bottom: 20px;
         }
         button {
             flex: 1;
-            min-width: 120px;
             padding: 12px;
             border: none;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
             color: white;
         }
         .btn-add { background-color: #0284c7; }
         .btn-export { background-color: #059669; }
-        .btn-import { background-color: #d97706; }
         .btn-pay {
             background-color: #16a34a;
             padding: 5px 8px;
             font-size: 12px;
             border-radius: 5px;
             margin-left: 4px;
-            min-width: auto;
         }
         .btn-del {
             background-color: #ef4444;
             padding: 5px 8px;
             font-size: 12px;
             border-radius: 5px;
-            min-width: auto;
         }
 
+        /* الجدول */
         .table-wrapper { overflow-x: auto; }
         table {
             width: 100%;
@@ -150,6 +150,7 @@
     <h1>عيادة الدكتور مهند الشريفي</h1>
     <p class="subtitle">نظام إدارة المراجعين والجرد المالي والديون</p>
 
+    <!-- بطاقات الجرد والديون -->
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-title">جرد اليوم (المدفوع)</div>
@@ -169,6 +170,7 @@
         </div>
     </div>
 
+    <!-- حقول الإدخال -->
     <div class="form-grid">
         <input type="text" id="pName" placeholder="اسم المراجع">
         <input type="number" id="pAge" placeholder="العمر">
@@ -181,14 +183,14 @@
     <div class="actions">
         <button class="btn-add" onclick="addRecord()">+ حفظ المراجع</button>
         <button class="btn-export" onclick="exportToExcel()">📥 تصدير لإكسل</button>
-        <button class="btn-import" onclick="document.getElementById('fileInput').click()">📤 استيراد من إكسل</button>
-        <input type="file" id="fileInput" accept=".csv" style="display:none" onchange="importFromExcel(event)">
     </div>
 
+    <!-- مربع البحث السريع -->
     <div class="search-box">
         <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="🔍 ابحث عن اسم المراجع هنا...">
     </div>
 
+    <!-- جدول البيانات -->
     <div class="table-wrapper">
         <table>
             <thead>
@@ -209,15 +211,7 @@
 </div>
 
 <script>
-    function getTodayDate() {
-        const d = new Date();
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    }
-
-    document.getElementById('pDate').value = getTodayDate();
+    document.getElementById('pDate').valueAsDate = new Date();
     let records = JSON.parse(localStorage.getItem('dentalRecords')) || [];
 
     function renderTable() {
@@ -230,20 +224,23 @@
         let yearlySum = 0;
         let debtSum = 0;
 
-        const today = getTodayDate();
+        const today = new Date().toISOString().split('T');
         const currentMonth = today.slice(0, 7);
         const currentYear = today.slice(0, 4);
 
         records.forEach((rec, index) => {
+            // توافق مع السجلات القديمة
             const total = Number(rec.total !== undefined ? rec.total : rec.amount);
             const paid = Number(rec.paid !== undefined ? rec.paid : rec.amount);
             const remaining = total - paid;
 
+            // حساب الجرد من المبالغ المدفوعة فعلياً
             if (rec.date === today) dailySum += paid;
             if (rec.date.startsWith(currentMonth)) monthlySum += paid;
             if (rec.date.startsWith(currentYear)) yearlySum += paid;
             if (remaining > 0) debtSum += remaining;
 
+            // تصفية حسب البحث
             if (!rec.name.toLowerCase().includes(searchText)) return;
 
             const statusBadge = remaining > 0
@@ -281,4 +278,13 @@
         const paid = document.getElementById('pPaid').value.trim();
         const date = document.getElementById('pDate').value;
 
+        if (!name || !age || !treatment || !total || !paid || !date) {
+            alert('يرجى ملء جميع الحقول أولاً');
+            return;
+        }
+
+        if (Number(paid) > Number(total)) {
+            alert('المبلغ المدفوع لا يمكن أن يكون أكبر من المبلغ الكلي!');
+            return;
+        }
 
