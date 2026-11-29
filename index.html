@@ -2,130 +2,263 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>عيادة الدكتور مهند الشريفي</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام عيادة الدكتور مهند الشريفي</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #e0f2fe;
-            text-align: center;
-            padding: 20px;
+            font-family: Tahoma, Arial, sans-serif;
+            background-color: #f1f5f9;
+            margin: 0;
+            padding: 15px;
+            color: #1e293b;
         }
-        .box {
-            background-color: white;
-            padding: 25px;
-            border-radius: 12px;
-            max-width: 450px;
+        .container {
+            max-width: 750px;
             margin: auto;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
         }
-        h1 { color: #0369a1; }
-        .form-group {
-            display: flex;
-            flex-direction: column;
+        h1 {
+            text-align: center;
+            color: #0369a1;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+        /* بطاقات الجرد */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 10px;
             margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #e0f2fe;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #bae6fd;
+        }
+        .stat-card.monthly { background: #dcfce7; border-color: #bbf7d0; }
+        .stat-card.yearly { background: #fef3c7; border-color: #fde68a; }
+        .stat-title { font-size: 13px; color: #475569; margin-bottom: 5px; }
+        .stat-value { font-size: 16px; font-weight: bold; color: #0f172a; }
+
+        /* نموذج الإدخال */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
         }
         input {
             padding: 10px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            font-size: 16px;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
         }
         button {
-            background-color: #059669;
-            color: white;
-            border: none;
+            flex: 1;
             padding: 12px;
+            border: none;
             border-radius: 8px;
-            font-size: 16px;
+            font-size: 15px;
+            font-weight: bold;
             cursor: pointer;
+            color: white;
         }
+        .btn-add { background-color: #0284c7; }
+        .btn-export { background-color: #059669; }
+        .btn-del {
+            background-color: #ef4444;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 5px;
+        }
+
+        /* الجدول */
+        .table-wrapper { overflow-x: auto; }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            font-size: 14px;
         }
         th, td {
-            border: 1px solid #cbd5e1;
+            border: 1px solid #e2e8f0;
             padding: 10px;
+            text-align: center;
         }
         th {
-            background-color: #0284c7;
+            background-color: #0369a1;
             color: white;
         }
-        .total-box {
-            margin-top: 15px;
-            padding: 12px;
-            background-color: #f0fdf4;
-            border: 1px solid #86efac;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #166534;
-        }
+        tr:nth-child(even) { background-color: #f8fafc; }
     </style>
 </head>
 <body>
 
-    <div class="box">
-        <h1>عيادة الدكتور مهند الشريفي</h1>
-        <p>سجل المراجعين اليومي</p>
+<div class="container">
+    <h1>عيادة الدكتور مهند الشريفي</h1>
+    <p class="subtitle">نظام إدارة المراجعين والجرد المالي</p>
 
-        <div class="form-group">
-            <input type="text" id="patientName" placeholder="اسم المراجع">
-            <input type="text" id="treatment" placeholder="نوع العلاج">
-            <input type="number" id="amount" placeholder="المبلغ (د.ع)">
-            <button onclick="addPatient()">+ إضافة مراجع</button>
+    <!-- بطاقات الجرد -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-title">جرد اليوم</div>
+            <div class="stat-value"><span id="dailyTotal">0</span> د.ع</div>
         </div>
-
-        <table id="patientsTable">
-            <tr>
-                <th>اسم المراجع</th>
-                <th>نوع العلاج</th>
-                <th>المبلغ</th>
-            </tr>
-            <tr>
-                <td>أحمد علي</td>
-                <td>حشوة ضوئية</td>
-                <td>50,000 د.ع</td>
-            </tr>
-        </table>
-
-        <div class="total-box">
-            المجموع الكلي: <span id="totalDisplay">50,000</span> د.ع
+        <div class="stat-card monthly">
+            <div class="stat-title">الجرد الشهري</div>
+            <div class="stat-value"><span id="monthlyTotal">0</span> د.ع</div>
+        </div>
+        <div class="stat-card yearly">
+            <div class="stat-title">الجرد السنوي</div>
+            <div class="stat-value"><span id="yearlyTotal">0</span> د.ع</div>
         </div>
     </div>
 
-    <script>
-        let totalAmount = 50000;
+    <!-- حقول الإدخال -->
+    <div class="form-grid">
+        <input type="text" id="pName" placeholder="اسم المراجع">
+        <input type="number" id="pAge" placeholder="العمر">
+        <input type="text" id="pTreatment" placeholder="نوع العلاج">
+        <input type="number" id="pAmount" placeholder="المبلغ (د.ع)">
+        <input type="date" id="pDate">
+    </div>
 
-        function addPatient() {
-            let name = document.getElementById("patientName").value;
-            let treatment = document.getElementById("treatment").value;
-            let amount = document.getElementById("amount").value;
+    <div class="actions">
+        <button class="btn-add" onclick="addRecord()">+ حفظ المراجع</button>
+        <button class="btn-export" onclick="exportToExcel()">📥 تصدير لإكسل</button>
+    </div>
 
-            if (name === "" || treatment === "" || amount === "") {
-                alert("يرجى ملء جميع الحقول أولاً");
-                return;
-            }
+    <!-- جدول البيانات -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>اسم المراجع</th>
+                    <th>العمر</th>
+                    <th>نوع العلاج</th>
+                    <th>المبلغ</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
 
-            let numericAmount = Number(amount);
+<script>
+    // تعيين تاريخ اليوم تلقائياً في حقل التاريخ
+    document.getElementById('pDate').valueAsDate = new Date();
 
-            let table = document.getElementById("patientsTable");
-            let newRow = table.insertRow(-1);
+    // استرجاع البيانات المحفوظة من ذاكرة المتصفح
+    let records = JSON.parse(localStorage.getItem('dentalRecords')) || [];
 
-            newRow.insertCell(0).innerText = name;
-            newRow.insertCell(1).innerText = treatment;
-            newRow.insertCell(2).innerText = numericAmount.toLocaleString() + " د.ع";
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
 
-            totalAmount = totalAmount + numericAmount;
-            document.getElementById("totalDisplay").innerText = totalAmount.toLocaleString();
+        let dailySum = 0;
+        let monthlySum = 0;
+        let yearlySum = 0;
 
-            document.getElementById("patientName").value = "";
-            document.getElementById("treatment").value = "";
-            document.getElementById("amount").value = "";
+        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+        const currentMonth = today.slice(0, 7); // YYYY-MM
+        const currentYear = today.slice(0, 4);  // YYYY
+
+        records.forEach((rec, index) => {
+            const amount = Number(rec.amount);
+
+            // حساب الجرد اليومي والشهري والسنوي
+            if (rec.date === today) dailySum += amount;
+            if (rec.date.startsWith(currentMonth)) monthlySum += amount;
+            if (rec.date.startsWith(currentYear)) yearlySum += amount;
+
+            const row = `<tr>
+                <td>${rec.date}</td>
+                <td>${rec.name}</td>
+                <td>${rec.age}</td>
+                <td>${rec.treatment}</td>
+                <td>${amount.toLocaleString()} د.ع</td>
+                <td><button class="btn-del" onclick="deleteRecord(${index})">حذف</button></td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+
+        document.getElementById('dailyTotal').innerText = dailySum.toLocaleString();
+        document.getElementById('monthlyTotal').innerText = monthlySum.toLocaleString();
+        document.getElementById('yearlyTotal').innerText = yearlySum.toLocaleString();
+    }
+
+    function addRecord() {
+        const name = document.getElementById('pName').value.trim();
+        const age = document.getElementById('pAge').value.trim();
+        const treatment = document.getElementById('pTreatment').value.trim();
+        const amount = document.getElementById('pAmount').value.trim();
+        const date = document.getElementById('pDate').value;
+
+        if (!name || !age || !treatment || !amount || !date) {
+            alert('يرجى ملء جميع الحقول أولاً');
+            return;
         }
-    </script>
+
+        records.unshift({ date, name, age, treatment, amount });
+        localStorage.setItem('dentalRecords', JSON.stringify(records));
+
+        document.getElementById('pName').value = '';
+        document.getElementById('pAge').value = '';
+        document.getElementById('pTreatment').value = '';
+        document.getElementById('pAmount').value = '';
+
+        renderTable();
+    }
+
+    function deleteRecord(index) {
+        if (confirm('هل أنت متأكد من حذف هذا السجل؟')) {
+            records.splice(index, 1);
+            localStorage.setItem('dentalRecords', JSON.stringify(records));
+            renderTable();
+        }
+    }
+
+    function exportToExcel() {
+        if (records.length === 0) {
+            alert('لا توجد بيانات لتصديرها');
+            return;
+        }
+        let csvContent = "\uFEFFالتاريخ,اسم المراجع,العمر,نوع العلاج,المبلغ\n";
+        records.forEach(r => {
+            csvContent += `${r.date},"${r.name}",${r.age},"${r.treatment}",${r.amount}\n`;
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `جرد_العيادة_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+    }
+
+    // تشغيل العرض عند فتح الصفحة
+    renderTable();
+</script>
 
 </body>
 </html>
