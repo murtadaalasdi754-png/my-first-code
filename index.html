@@ -6,7 +6,7 @@
 <title>عيادة الدكتور مهند الشريفي</title>
 <style>
 body { font-family: Tahoma, Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 15px; color: #1e293b; }
-.container { max-width: 900px; margin: auto; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+.container { max-width: 950px; margin: auto; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
 h1 { text-align: center; color: #0369a1; margin-bottom: 5px; }
 .subtitle { text-align: center; color: #64748b; margin-bottom: 20px; }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
@@ -47,19 +47,26 @@ th { background: #0369a1; color: #fff; }
     <div class="form-grid">
         <input type="text" id="pName" placeholder="اسم المراجع">
         <input type="number" id="pAge" placeholder="العمر">
+        <input type="tel" id="pPhone" placeholder="رقم الهاتف">
         <input type="text" id="pTreatment" placeholder="نوع العلاج">
         <input type="number" id="pTotal" placeholder="المبلغ الكلي">
         <input type="number" id="pPaid" placeholder="المدفوع">
         <input type="date" id="pDate">
+                       <input type="text" id="pNotes" placeholder="ملاحظات">
+
+
     </div>
     <div class="actions">
         <button type="button" class="btn-add" onclick="addRecord()">+ حفظ المراجع</button>
         <button type="button" class="btn-export" onclick="exportToExcel()">📥 تصدير لإكسل</button>
     </div>
-    <div class="search-box"><input type="text" id="searchInput" onkeyup="renderTable()" placeholder="🔍 ابحث عن اسم المراجع..."></div>
+    <div class="search-box"><input type="text" id="searchInput" onkeyup="renderTable()" placeholder="🔍 ابحث بالاسم أو رقم الهاتف..."></div>
     <div class="table-wrapper">
         <table>
-            <thead><tr><th>التاريخ</th><th>الاسم</th><th>العمر</th><th>العلاج</th><th>الكلي</th><th>المدفوع</th><th>المتبقي</th><th>إجراء</th></tr></thead>
+        
+           <thead><tr><th>التاريخ</th><th>الاسم</
+           <th><th>العمر</th><th>الهاتف</th><th>العلاج</th><th>الكلي</th><th>المدفوع</th><th>المتبقي</th><th>اجراء</th><th>ملاحظات</th>
+</tr></thead>
             <tbody id="tableBody"></tbody>
         </table>
     </div>
@@ -79,10 +86,12 @@ document.getElementById('pDate').value = getToday();
 function addRecord() {
     var name = document.getElementById('pName').value.trim();
     var age = document.getElementById('pAge').value.trim();
+    var phone = document.getElementById('pPhone').value.trim() || '-';
     var tr = document.getElementById('pTreatment').value.trim();
     var tot = document.getElementById('pTotal').value.trim();
     var paid = document.getElementById('pPaid').value.trim();
     var dt = document.getElementById('pDate').value || getToday();
+    var notes = document.getElementById('pNotes').value.trim() || '-';
 
     if (!name || !age || !tr || !tot || !paid) {
         alert('يرجى ملء جميع الحقول');
@@ -93,14 +102,16 @@ function addRecord() {
         return;
     }
 
-    records.unshift({ date: dt, name: name, age: age, treatment: tr, total: Number(tot), paid: Number(paid) });
+    records.unshift({ date: dt, name: name, age: age, phone: phone, treatment: tr, total: Number(tot), paid: Number(paid), notes: notes });
     localStorage.setItem('dentalRecords', JSON.stringify(records));
 
     document.getElementById('pName').value = '';
     document.getElementById('pAge').value = '';
+    document.getElementById('pPhone').value = '';
     document.getElementById('pTreatment').value = '';
     document.getElementById('pTotal').value = '';
     document.getElementById('pPaid').value = '';
+    document.getElementById('pNotes').value = '';
     renderTable();
 }
 
@@ -116,18 +127,20 @@ function renderTable() {
         var paid = Number(r.paid || r.amount || 0);
         var rem = tot - paid;
         var dt = r.date || today;
+        var phone = r.phone || '-';
+        var notes = r.notes || '-';
 
         if (dt === today) dSum += paid;
         if (dt.indexOf(today.slice(0, 7)) === 0) mSum += paid;
         if (dt.indexOf(today.slice(0, 4)) === 0) ySum += paid;
         if (rem > 0) debtSum += rem;
 
-        if (r.name.toLowerCase().indexOf(q) === -1) return;
+        if (r.name.toLowerCase().indexOf(q) === -1 && phone.toLowerCase().indexOf(q) === -1) return;
 
         var badge = rem > 0 ? '<span class="badge-debt">' + rem.toLocaleString() + '</span>' : '<span class="badge-paid">واصل</span>';
         var payBtn = rem > 0 ? '<button type="button" class="btn-pay" onclick="payDebt(' + i + ')">تسديد</button>' : '';
 
-        tbody.innerHTML += '<tr><td>' + dt + '</td><td>' + r.name + '</td><td>' + r.age + '</td><td>' + r.treatment + '</td><td>' + tot.toLocaleString() + '</td><td>' + paid.toLocaleString() + '</td><td>' + badge + '</td><td>' + payBtn + '<button type="button" class="btn-del" onclick="delRec(' + i + ')">حذف</button></td></tr>';
+        tbody.innerHTML += '<tr><td>' + dt + '</td><td>' + r.name + '</td><td>' + r.age + '</td><td>' + phone + '</td><td>' + r.treatment + '</td><td>' + tot.toLocaleString() + '</td><td>' + paid.toLocaleString() + '</td><td>' + badge + '</td><td>' + payBtn + '<button type="button" class="btn-del" onclick="delRec(' + i + ')">حذف</button></td><td>' + notes + '</td></tr>';
     });
     document.getElementById('dailyTotal').innerText = dSum.toLocaleString();
     document.getElementById('monthlyTotal').innerText = mSum.toLocaleString();
@@ -169,11 +182,13 @@ function exportToExcel() {
         return;
     }
     var NL = String.fromCharCode(10);
-    var csv = String.fromCharCode(65279) + 'التاريخ,الاسم,العمر,العلاج,الكلي,المدفوع,المتبقي' + NL;
+    var csv = String.fromCharCode(65279) + 'التاريخ,الاسم,العمر,الهاتف,العلاج,الكلي,المدفوع,المتبقي,ملاحظات' + NL;
     records.forEach(function(r) {
         var tot = Number(r.total || r.amount || 0);
         var paid = Number(r.paid || r.amount || 0);
-        csv += (r.date || getToday()) + ',"' + r.name + '",' + r.age + ',"' + r.treatment + '",' + tot + ',' + paid + ',' + (tot - paid) + NL;
+        var phone = r.phone || '-';
+        var notes = r.notes || '-';
+        csv += (r.date || getToday()) + ',"' + r.name + '",' + r.age + ',"' + phone + '","' + r.treatment + '",' + tot + ',' + paid + ',' + (tot - paid) + ',"' + notes + '"' + NL;
     });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
