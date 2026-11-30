@@ -1,15 +1,17 @@
 {
   "name": "عيادة الدكتور مهند الشريفي",
   "short_name": "عيادة الشريفي",
+  "description": "نظام ادارة مراجعي وحسابات واقساط تقويم الاسنان لعيادة الدكتور مهند الشريفي",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f1f5f9",
   "theme_color": "#0369a1",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "./images%20(5).jpeg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
