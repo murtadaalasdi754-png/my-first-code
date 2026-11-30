@@ -11,8 +11,14 @@
   "icons": [
     {
       "src": "./IMG_37c938c6-3c53-4e85-a8fc-c2a634d80ba2.jpg",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./IMG_37c938c6-3c53-4e85-a8fc-c2a634d80ba2.jpg",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
