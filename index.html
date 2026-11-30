@@ -39,10 +39,12 @@ th { background: #0369a1; color: #fff; }
 </head>
 <body>
 <div class="container">
-    <h1>عيادة الدكتور مهند الشريفي</h1>
-    <div style="text-align:center; margin-bottom:15px;"><a href="ortho.html
-    " style="background:#7c3aed; color:#fff; padding:8px 18px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:14px; display:inline-block;">🦷 قسم تقويم الأسنان</a></div>
-    <p class="subtitle">نظام إدارة المراجعين والجرد المالي والديون</p>
+          <h1 id="clinicTitle">عيادة الدكتور مهند الشريفي</h1>
+        <div style="text-align:center; margin-bottom:15px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <a href="ortho.html" style="background:#7c3aed; color:#fff; padding:8px 18px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:14px; display:inline-block;">🦷 قسم تقويم الأسنان</a>
+            <button onclick="openSettings()" style="background:#475569; color:#fff; border:none; padding:8px 18px; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer;">⚙️ إعدادات العيادة</button>
+        </div>
+        <p id="clinicSubtitle" class="subtitle">نظام إدارة المراجعين والجرد المالي والديون</p>  
     <div class="stats-grid">
         <div class="stat-card"><div class="stat-title">جرد اليوم</div><div class="stat-value"><span id="dailyTotal">0</span> د.ع</div></div>
         <div class="stat-card monthly"><div class="stat-title">الجرد الشهري</div><div class="stat-value"><span id="monthlyTotal">0</span> د.ع</div></div>
@@ -212,5 +214,54 @@ function exportToExcel() {
 
 renderTable();
 </script>
+  <div id="settingsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#fff; padding:25px; border-radius:12px; width:90%; max-width:400px; box-shadow:0 10px 25px rgba(0,0,0,0.2); text-align:right; direction:rtl;">
+    <h3 style="margin-top:0; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">⚙️ إعدادات العيادة</h3>
+    <label style="display:block; margin-bottom:5px; font-weight:bold; font-size:14px;">اسم العيادة:</label>
+    <input type="text" id="setClinicName" style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+    <label style="display:block; margin-bottom:5px; font-weight:bold; font-size:14px;">الوصف الفرعي:</label>
+    <input type="text" id="setClinicSub" style="width:100%; padding:10px; margin-bottom:20px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button onclick="closeSettings()" style="background:#e2e8f0; color:#334155; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; cursor:pointer;">إلغاء</button>
+      <button onclick="saveSettings()" style="background:#0284c7; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:bold; cursor:pointer;">💾 حفظ الإعدادات</button>
+    </div>
+  </div>
+</div>
+<script>
+  function loadClinicSettings() {
+    const savedName = localStorage.getItem('clinic_name');
+    const savedSub = localStorage.getItem('clinic_sub');
+    if (savedName) {
+      document.getElementById('clinicTitle').innerText = savedName;
+      document.title = savedName;
+    }
+    if (savedSub) {
+      document.getElementById('clinicSubtitle').innerText = savedSub;
+    }
+  }
+  function openSettings() {
+    document.getElementById('setClinicName').value = document.getElementById('clinicTitle').innerText;
+    document.getElementById('setClinicSub').value = document.getElementById('clinicSubtitle').innerText;
+    document.getElementById('settingsModal').style.display = 'flex';
+  }
+  function closeSettings() {
+    document.getElementById('settingsModal').style.display = 'none';
+  }
+  function saveSettings() {
+    const newName = document.getElementById('setClinicName').value.trim();
+    const newSub = document.getElementById('setClinicSub').value.trim();
+    if (newName) {
+      localStorage.setItem('clinic_name', newName);
+      document.getElementById('clinicTitle').innerText = newName;
+      document.title = newName;
+    }
+    if (newSub) {
+      localStorage.setItem('clinic_sub', newSub);
+      document.getElementById('clinicSubtitle').innerText = newSub;
+    }
+    closeSettings();
+  }
+  window.addEventListener('DOMContentLoaded', loadClinicSettings);
+</script>  
 </body>
 </html>
