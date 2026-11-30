@@ -1,1 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قسم التقويم - عيادة الدكتور مهند الشريفي</title>
+<style>
+body { font-family: Tahoma, Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 15px; color: #1e293b; }
+.container { max-width: 1100px; margin: auto; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+.top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+.btn-back { background: #475569; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+h1 { text-align: center; color: #7c3aed; margin: 5px 0; font-size: 22px; }
+.subtitle { text-align: center; color: #64748b; margin-bottom: 20px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.stat-card { background: #f3e8ff; padding: 12px; border-radius: 10px; text-align: center; border: 1px solid #e9d5ff; }
+.stat-card.monthly { background: #dcfce7; border-color: #bbf7d0; }
+.stat-card.debt { background: #fee2e2; border-color: #fecaca; }
+.stat-title { font-size: 13px; color: #475569; margin-bottom: 5px; }
+.stat-value { font-size: 16px; font-weight: bold; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 15px; background: #f8fafc; padding: 15px; border-radius: 10px; }
+input { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 100%; box-sizing: border-box; }
+.search-box { margin-bottom: 15px; }
+.search-box input { border: 2px solid #7c3aed; background: #faf5ff; }
+.actions { display: flex; gap: 10px; margin-bottom: 20px; }
+button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; color: #fff; }
+.btn-add { background: #7c3aed; }
+.btn-export { background: #059669; }
+.btn-sm { padding: 5px 8px; font-size: 12px; border-radius: 5px; margin: 2px; }
+.btn-pay { background: #16a34a; }
+.btn-wa { background: #22c55e; }
+.btn-del { background: #ef4444; }
+.table-wrapper { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: center; }
+th { background: #7c3aed; color: #fff; }
+.badge-paid { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 11px; }
+.badge-debt { background: #fee2e2; color: #b91c1c; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 11px; }
+.due-now { color: #dc2626; font-weight: bold; background: #fee2e2; padding: 2px 6px; border-radius: 6px; }
+.history-box { font-size: 11px; color: #475569; max-width: 180px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="top-bar">
+        <a href="index.html" class="btn-back">➡️ العيادة العامة</a>
+        <h1>🦷 قسم تقويم الأسنان</h1>
+    </div>
+    <p class="subtitle">متابعة الأقساط الشهرية ومواعيد الشد الدورية</p>
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-title">عدد مراجعي التقويم</div><div class="stat-value"><span id="totalPatients">0</span> مراجع</div></div>
+        <div class="stat-card monthly"><div class="stat-title">مقبوضات الشهر</div><div class="stat-value"><span id="monthlyOrtho">0</span> د.ع</div></div>
+        <div class="stat-card debt"><div class="stat-title">الأقساط المتبقية</div><div class="stat-value"><span id="totalOrthoDebt">0</span> د.ع</div></div>
+    </div>
+    <div class="form-grid">
+        <input type="text" id="oName" placeholder="اسم مراجع التقويم">
+        <input type="number" id="oAge" placeholder="العمر">
+        <input type="tel" id="oPhone" placeholder="رقم الهاتف">
+        <input type="number" id="oTotal" placeholder="المبلغ الكلي">
+        <input type="number" id="oPaid" placeholder="الدفعة الأولى">
+        <input type="date" id="oDate">
+    </div>
+    <div class="actions">
+        <button type="button" class="btn-add" onclick="addOrtho()">+ إضافة مريض تقويم</button>
+        <button type="button" class="btn-export" onclick="exportOrtho()">📥 تصدير لإكسل</button>
+    </div>
+    <div class="search-box"><input type="text" id="searchOrtho" onkeyup="renderOrtho()" placeholder="🔍 ابحث بالاسم أو رقم الهاتف..."></div>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>الاسم</th><th>العمر</th><th>الهاتف</th><th>الكلي</th><th>المدفوع</th><th>المتبقي</th><th>آخر زيارة</th><th>الموعد القادم</th><th>سجل الدفعات</th><th>اجراء</th></tr></thead>
+            <tbody id="orthoBody"></tbody>
+        </table>
+    </div>
+</div>
+<script>
+var orthoList = JSON.parse(localStorage.getItem('orthoRecords') || '[]');
 
+function getToday() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1);
+    var day = String(d.getDate());
+    return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+}
+
+function addDays(dateStr, days) {
+    var p = dateStr.split('-');
+    var d = new Date(Number(p.at(0)), Number(p.at(1)) - 1, Number(p.at(2)));
+    d.setDate(d.getDate() + days);
+    var m = String(d.getMonth() + 1);
+    var day = String(d.getDate());
+    return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+}
+
+document.getElementById('oDate').value = getToday();
+
+function addOrtho() {
+    var name = document.getElementById('oName').value.trim();
+    var age = document.getElementById('oAge').value.trim();
+    var phone = document.getElementById('oPhone').value.trim() || '-';
+    var tot = document.getElementById('oTotal').value.trim();
+    var paid = document.getElementById('oPaid').value.trim();
+    var dt = document.getElementById('oDate').value || getToday();
+
+    if (!name || !age || !tot || !paid) { alert('يرجى ملء الحقول الأساسية'); return; }
+    if (Number(paid) > Number(tot)) { alert('المدفوع أكبر من الكلي'); return; }
+
+    orthoList.unshift({
+        name: name, age: age, phone: phone, total: Number(tot), paid: Number(paid),
+        lastVisit: dt, nextVisit: addDays(dt, 30), history: dt + ': ' + Number(paid).toLocaleString()
+    });
+    localStorage.setItem('orthoRecords', JSON.stringify(orthoList));
+    document.getElementById('oName').value = '';
+    document.getElementById('oAge').value = '';
+    document.getElementById('oPhone').value = '';
+    document.getElementById('oTotal').value = '';
+    document.getElementById('oPaid').value = '';
+    renderOrtho();
+}
+
+function addInstallment(i) {
+    var r = orthoList.slice(i, i + 1).shift();
+    if (!r) return;
+    var rem = Number(r.total) - Number(r.paid);
+    var p = prompt('المتبقي: ' + rem.toLocaleString() + ' - كم دفع قسط اليوم؟', '100000');
+    if (!p) return;
+    var val = Number(p);
+    if (isNaN(val) || val <= 0 || val > rem) { alert('مبلغ غير صحيح'); return; }
+
+    var today = getToday();
+    r.paid = Number(r.paid) + val;
+    r.lastVisit = today;
+    r.nextVisit = addDays(today, 30);
+    r.history = r.history + ' | ' + today + ': ' + val.toLocaleString();
+    localStorage.setItem('orthoRecords', JSON.stringify(orthoList));
+    renderOrtho();
+}
+
+function sendWhatsApp(i) {
+    var r = orthoList.slice(i, i + 1).shift();
+    if (!r || !r.phone || r.phone === '-') { alert('لا يوجد رقم هاتف'); return; }
+    var ph = r.phone.split(' ').join('');
+    if (ph.indexOf('0') === 0) ph = '964' + ph.slice(1);
+    var msg = 'مرحبا ' + r.name + '، نذكركم بموعد جلسة تقويم الاسنان في عيادة الدكتور مهند الشريفي بتاريخ ' + r.nextVisit;
+    window.open('https://wa.me' + ph + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+function delOrtho(i) {
+    if (confirm('حذف السجل؟')) {
+        orthoList.splice(i, 1);
+        localStorage.setItem('orthoRecords', JSON.stringify(orthoList));
+        renderOrtho();
+    }
+}
+
+function renderOrtho() {
+    var tbody = document.getElementById('orthoBody');
+    var q = document.getElementById('searchOrtho').value.toLowerCase();
+    tbody.innerHTML = '';
+    var mSum = 0, debtSum = 0, today = getToday(), curMonth = today.slice(0, 7);
+
+    orthoList.forEach(function(r, i) {
+        var rem = Number(r.total) - Number(r.paid);
+        if (rem > 0) debtSum += rem;
+        if (r.lastVisit && r.lastVisit.indexOf(curMonth) === 0) mSum += Number(r.paid);
+        if (r.name.toLowerCase().indexOf(q) === -1 && (r.phone || '').indexOf(q) === -1) return;
+
+        var badge = rem > 0 ? '<span class="badge-debt">' + rem.toLocaleString() + '</span>' : '<span class="badge-paid">خالص</span>';
+        var isDue = (r.nextVisit <= today && rem > 0) ? 'due-now' : '';
+        var payBtn = rem > 0 ? '<button type="button" class="btn-sm btn-pay" onclick="addInstallment(' + i + ')">+ قسط</button>' : '';
+
+        tbody.innerHTML += '<tr><td><b>' + r.name + '</b></td><td>' + r.age + '</td><td>' + (r.phone || '-') + '</td><td>' + Number(r.total).toLocaleString() + '</td><td>' + Number(r.paid).toLocaleString() + '</td><td>' + badge + '</td><td>' + r.lastVisit + '</td><td><span class="' + isDue + '">' + r.nextVisit + '</span></td><td class="history-box">' + r.history + '</td><td>' + payBtn + '<button type="button" class="btn-sm btn-wa" onclick="sendWhatsApp(' + i + ')">واتساب</button><button type="button" class="btn-sm btn-del" onclick="delOrtho(' + i + ')">حذف</button></td></tr>';
+    });
+
+    document.getElementById('totalPatients').innerText = orthoList.length;
+    document.getElementById('monthlyOrtho').innerText = mSum.toLocaleString();
+    document.getElementById('totalOrthoDebt').innerText = debtSum.toLocaleString();
+}
+
+function exportOrtho() {
+    if (orthoList.length === 0) { alert('لا توجد بيانات'); return; }
+    var NL = String.fromCharCode(10);
+    var csv = String.fromCharCode(65279) + 'الاسم,العمر,الهاتف,الكلي,المدفوع,المتبقي,اخر زيارة,الموعد القادم,الدفعات' + NL;
+    orthoList.forEach(function(r) {
+        csv += '"' + r.name + '",' + r.age + ',"' + (r.phone || '-') + '",' + r.total + ',' + r.paid + ',' + (Number(r.total) - Number(r.paid)) + ',' + r.lastVisit + ',' + r.nextVisit + ',"' + r.history + '"' + NL;
+    });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'تقويم_الاسنان_' + getToday() + '.csv';
+    a.click();
+}
+
+renderOrtho();
+</script>
+</body>
+</html>
