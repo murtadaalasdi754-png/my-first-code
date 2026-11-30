@@ -1,22 +1,24 @@
 {
+  "id": "/my-first-code/",
   "name": "عيادة الدكتور مهند الشريفي",
   "short_name": "عيادة الشريفي",
   "description": "نظام ادارة مراجعي وحسابات واقساط تقويم الاسنان لعيادة الدكتور مهند الشريفي",
   "start_url": "./index.html",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f1f5f9",
   "theme_color": "#0369a1",
   "icons": [
     {
-      "src": "./images%20(5).jpeg",
-      "sizes": "192x192",
-      "type": "image/jpeg",
+      "src": "https://icons8.com",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./images%20(5).jpeg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "src": "https://icons8.com",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
