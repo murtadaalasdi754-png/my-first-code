@@ -1,4 +1,4 @@
-var CACHE_NAME = 'clinic-v3';
+var CACHE_NAME = 'clinic-v4';
 var urlsToCache = ['./', './index.html', './ortho.html', './manifest.json'];
 
 self.addEventListener('install', function(e) {
