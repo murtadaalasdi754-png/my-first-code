@@ -108,10 +108,14 @@ th { background: #7c3aed; color: #fff; }
         <input type="text" id="oNotes" placeholder="ملاحظات عامة للمراجع (اختياري)..." style="margin-top:8px; border-color:#94a3b8;">
         <div class="shortcuts-panel" id="mainShortcuts"></div>
     </div>
-    <div class="actions">
+       <div class="actions" style="flex-wrap: wrap;">
         <button type="button" class="btn-add" onclick="addOrtho()">+ إضافة مريض تقويم</button>
         <button type="button" class="btn-export" onclick="exportOrtho()">تصدير لإكسل</button>
+        <button type="button" style="background:#0284c7;" onclick="backupData()">💾 حفظ نسخة احتياطية</button>
+        <button type="button" style="background:#d97706;" onclick="document.getElementById('restoreFile').click()">📂 استعادة نسخة</button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreData(this)">
     </div>
+ 
     <div class="search-box"><input type="text" id="searchOrtho" onkeyup="renderOrtho()" placeholder="ابحث بالاسم أو رقم الهاتف أو التشخيص..."></div>
     <div class="table-wrapper">
         <table>
@@ -405,6 +409,46 @@ function exportOrtho() {
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     a.download = 'تقويم_الاسنان_' + getToday() + '.csv';
     a.click();
+}
+function backupData() {
+    var allData = {
+        ortho: JSON.parse(localStorage.getItem('orthoRecords') || '[]'),
+        general: JSON.parse(localStorage.getItem('dentalRecords') || localStorage.getItem('patients') || '[]'),
+        date: getToday()
+    };
+    var jsonStr = JSON.stringify(allData, null, 2);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([jsonStr], { type: 'application/json' }));
+    a.download = 'نسخة_عيادة_د_مهند_' + getToday() + '.json';
+    a.click();
+}
+
+function restoreData(input) {
+    var file = input.files.item(0);
+    if (!file) return;
+    if (!confirm('سيتم استرجاع البيانات من الملف واستبدال البيانات الحالية، هل أنت متأكد؟')) {
+        input.value = '';
+        return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            var data = JSON.parse(e.target.result);
+            if (data.ortho) {
+                orthoList = data.ortho;
+                localStorage.setItem('orthoRecords', JSON.stringify(orthoList));
+            }
+            if (data.general && data.general.length > 0) {
+                localStorage.setItem('dentalRecords', JSON.stringify(data.general));
+            }
+            renderOrtho();
+            alert('تمت استعادة جميع البيانات بنجاح!');
+        } catch (err) {
+            alert('خطأ: الملف غير صالح أو تالف');
+        }
+        input.value = '';
+    };
+    reader.readAsText(file);
 }
 
 renderOrtho();
